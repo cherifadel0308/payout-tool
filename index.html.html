@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Payout Generator</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #102a43;
+            text-align: center;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #486581;
+        }
+        input[type="text"], input[type="number"], select {
+            padding: 10px;
+            border: 1px solid #bcccdc;
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: #fff;
+        }
+        .optional-group label {
+            color: #5a7d9c;
+            font-weight: 500;
+        }
+        .optional-group label::after {
+            content: " (Optional)";
+            font-style: italic;
+            font-weight: 400;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            border: 1px solid #bcccdc;
+            border-radius: 4px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+            box-sizing: border-box; 
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: #28a745; /* Green button */
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Advanced Payout Generator 🧾</h1>
+
+        <h2>1. Enter Your Data</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="companyName">Your Company Name:</label>
+                <input type="text" id="companyName" value="">
+            </div>
+            <div class="form-group">
+                <label for="candidateName">Teammate's Name:</label>
+                <input type="text" id="candidateName" value="">
+            </div>
+            
+            <div class="form-group">
+                <label for="summaryMonth">Summary Month:</label>
+                <input type="text" id="summaryMonth" value="">
+            </div>
+            <div class="form-group">
+                <label for="bonusAccount">Bonus Account (for Note):</label>
+                <select id="bonusAccount">
+                    <option value="none">None</option>
+                    <option value="1">Account 1</option>
+                    <option value="2">Account 2</option>
+                    <option value="3" selected>Account 3</option>
+                    <option value="4">Account 4</option> 
+                </select>
+            </div>
+            
+            <div class="form-group optional-group">
+                <label for="shareAmount">Performance Share (EGP):</label>
+                <input type="number" id="shareAmount" value="">
+            </div>
+            <div class="form-group"></div> <div class="form-group">
+                <label for="account1Name">Account 1 Name:</label>
+                <input type="text" id="account1Name" value="">
+            </div>
+            <div class="form-group">
+                <label for="account1Value">Account 1 Value (EGP):</label>
+                <input type="number" id="account1Value" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="account2Name">Account 2 Name:</label>
+                <input type="text" id="account2Name" value="">
+            </div>
+            <div class="form-group">
+                <label for="account2Value">Account 2 Value (EGP):</label>
+                <input type="number" id="account2Value" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="account3Name">Account 3 Name:</label>
+                <input type="text" id="account3Name" value="">
+            </div>
+            <div class="form-group">
+                <label for="account3Value">Account 3 Value (EGP):</label>
+                <input type="number" id="account3Value" value="">
+            </div>
+
+            <div class="form-group">
+                <label for="account4Name">Account 4 Name:</label>
+                <input type="text" id="account4Name" value="">
+            </div>
+            <div class="form-group">
+                <label for="account4Value">Account 4 Value (EGP):</label>
+                <input type="number" id="account4Value" value="">
+            </div>
+
+            <div class="form-group optional-group">
+                <label for="specialItemName">Special Item Name:</label>
+                <input type="text" id="specialItemName" value="">
+            </div>
+            <div class="form-group optional-group">
+                <label for="specialItemValue">Special Item Value (EGP):</label>
+                <input type="number" id="specialItemValue" value="">
+            </div>
+        </div>
+
+        <h2>2. Edit Your Template</h2>
+        <p>Use <strong>{{TABLE_HERE}}</strong> for the table and <strong>{{bonusNote}}</strong> for the dynamic note.</p>
+        <textarea id="templateText">
+Hi {{candidateName}},
+
+Here is your account summary for {{summaryMonth}}:
+
+{{TABLE_HERE}}
+
+{{bonusNote}}
+
+Sincerely,
+The {{companyName}} Team
+        </textarea>
+
+        <button id="generatePdf">Generate & Download PDF</button>
+    </div>
+
+    <script>
+        document.getElementById('generatePdf').addEventListener('click', function() {
+            
+            // 1. Get the jsPDF object
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4'); // A4 (210x297 mm)
+
+            // 2. Get all general values
+            const companyName = document.getElementById('companyName').value;
+            const candidateName = document.getElementById('candidateName').value;
+            const summaryMonth = document.getElementById('summaryMonth').value;
+            const bonusAccount = document.getElementById('bonusAccount').value; // 'none', '1', '2', '3', or '4'
+            
+            // Get optional share and special item values
+            const shareAmount = parseFloat(document.getElementById('shareAmount').value) || 0;
+            const specialItemName = document.getElementById('specialItemName').value.trim();
+            const specialItemValue = parseFloat(document.getElementById('specialItemValue').value) || 0;
+
+            // Get base account values
+            const account1Name = document.getElementById('account1Name').value.trim();
+            const account1Value = parseFloat(document.getElementById('account1Value').value) || 0;
+            const account2Name = document.getElementById('account2Name').value.trim();
+            const account2Value = parseFloat(document.getElementById('account2Value').value) || 0;
+            const account3Name = document.getElementById('account3Name').value.trim();
+            const account3Value = parseFloat(document.getElementById('account3Value').value) || 0;
+            // UPDATED: Added Account 4
+            const account4Name = document.getElementById('account4Name').value.trim();
+            const account4Value = parseFloat(document.getElementById('account4Value').value) || 0;
+
+
+            // 3. --- BUILD DYNAMIC DATA ---
+            const tableRows = [];
+            let totalBaseRetainer = 0;
+            let bonusAccountName = "";
+
+            // Check Account 1
+            if (account1Value > 0 && account1Name !== "") {
+                let name = account1Name + (bonusAccount === '1' ? "*" : "");
+                tableRows.push([name, account1Value.toLocaleString('en-US')]);
+                totalBaseRetainer += account1Value;
+                if (bonusAccount === '1') bonusAccountName = account1Name;
+            }
+            // Check Account 2
+            if (account2Value > 0 && account2Name !== "") {
+                let name = account2Name + (bonusAccount === '2' ? "*" : "");
+                tableRows.push([name, account2Value.toLocaleString('en-US')]);
+                totalBaseRetainer += account2Value;
+                if (bonusAccount === '2') bonusAccountName = account2Name;
+            }
+            // Check Account 3
+            if (account3Value > 0 && account3Name !== "") {
+                let name = account3Name + (bonusAccount === '3' ? "*" : "");
+                tableRows.push([name, account3Value.toLocaleString('en-US')]);
+                totalBaseRetainer += account3Value;
+                if (bonusAccount === '3') bonusAccountName = account3Name;
+            }
+            // UPDATED: Added Account 4
+            if (account4Value > 0 && account4Name !== "") {
+                let name = account4Name + (bonusAccount === '4' ? "*" : "");
+                tableRows.push([name, account4Value.toLocaleString('en-US')]);
+                totalBaseRetainer += account4Value;
+                if (bonusAccount === '4') bonusAccountName = account4Name;
+            }
+            
+            // --- Build Dynamic Bonus Note ---
+            let bonusNote = "";
+            if (bonusAccountName) { // Only show note if a valid account is selected
+                bonusNote = `*Note: The ${bonusAccountName} target is set monthly.`;
+                if (shareAmount > 0) {
+                    bonusNote += " Target was met and share is included.";
+                } else {
+                    bonusNote += " A profit share will be paid if the target is met.";
+                }
+            }
+            
+            // --- Calculate Final Total ---
+            const finalTotalValue = totalBaseRetainer + shareAmount + specialItemValue;
+
+            // 4. Get the template text and replace placeholders
+            let template = document.getElementById('templateText').value;
+            let finalBodyText = template.replace(/{{companyName}}/g, companyName);
+            finalBodyText = finalBodyText.replace(/{{candidateName}}/g, candidateName);
+            finalBodyText = finalBodyText.replace(/{{summaryMonth}}/g, summaryMonth);
+            finalBodyText = finalBodyText.replace(/{{bonusNote}}/g, bonusNote);
+            // We leave {{TABLE_HERE}} to find it later
+
+            // 5. --- PDF STYLING AND LAYOUT ---
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageCenter = pageWidth / 2;
+            const margin = 20; // 20mm margin
+            const usableWidth = pageWidth - (margin * 2);
+            let yPosition = 30; // Starting Y position
+
+            // --- ADD THE COLORFUL HEADER ---
+            doc.setFontSize(26);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(0, 123, 255); // Blue color
+            doc.text(companyName, pageCenter, yPosition, { align: 'center' });
+            yPosition += 10;
+            doc.setDrawColor(200, 200, 200); // Light grey line
+            doc.line(margin, yPosition, pageWidth - margin, yPosition);
+            yPosition += 15;
+
+            // --- PREPARE BODY TEXT (BEFORE AND AFTER TABLE) ---
+            const tablePlaceholder = '{{TABLE_HERE}}';
+            const textParts = finalBodyText.split(tablePlaceholder);
+            const textBefore = textParts[0] || '';
+            const textAfter = textParts[1] || '';
+            const lineHeight = 7; // 7mm line height
+
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(0, 0, 0); // Black color
+
+            // --- RENDER TEXT BEFORE THE TABLE ---
+            if (textBefore.trim().length > 0) {
+                const beforeLines = textBefore.split('\n');
+                for (const line of beforeLines) {
+                    const wrappedLines = doc.splitTextToSize(line, usableWidth);
+                    doc.text(wrappedLines, margin, yPosition);
+                    yPosition += (wrappedLines.length * lineHeight);
+                }
+            }
+
+            // --- PREPARE AND RENDER THE TABLE ---
+            const tableColumn = ["Item Description", "Amount (EGP)"];
+            
+            // Add Subtotal Row (only if there are base accounts)
+            if (tableRows.length > 0) {
+                tableRows.push([
+                    { content: 'Total Base Retainer', styles: { fontStyle: 'bold' } },
+                    { content: totalBaseRetainer.toLocaleString('en-US'), styles: { fontStyle: 'bold', align: 'right' } }
+                ]);
+            }
+
+            // Add the Performance Share row (only if value > 0 and account selected)
+            if (shareAmount > 0 && bonusAccountName !== "") {
+                tableRows.push([
+                    `Performance Share (${bonusAccountName})*`,
+                    { content: shareAmount.toLocaleString('en-US'), styles: { align: 'right' } }
+                ]);
+            }
+
+            // Add the special item (only if value > 0 and name exists)
+            if (specialItemValue > 0 && specialItemName !== "") {
+                tableRows.push([
+                    `${specialItemName} (One-time)`,
+                    { content: specialItemValue.toLocaleString('en-US'), styles: { align: 'right' } }
+                ]);
+            }
+            
+            // Add Grand Total Row (only if there's any value at all)
+            if (finalTotalValue > 0) {
+                tableRows.push([
+                    { content: `Total Payout for ${summaryMonth}`, styles: { fontStyle: 'bold', fillColor: [230, 230, 230] } },
+                    { content: finalTotalValue.toLocaleString('en-US'), styles: { fontStyle: 'bold', fillColor: [230, 230, 230], align: 'right' } }
+                ]);
+            }
+            
+            // Don't draw the table if there are no rows at all
+            if (tableRows.length > 0) {
+                doc.autoTable({
+                    head: [tableColumn],
+                    body: tableRows,
+                    startY: yPosition + 5, // Start 5mm below the text
+                    theme: 'grid', // 'grid' adds all lines
+                    headStyles: {
+                        fillColor: [41, 128, 185], // Dark blue background
+                        textColor: 255, // White text
+                        fontStyle: 'bold'
+                    },
+                    columnStyles: {
+                        1: { align: 'right' } // Align the 'Amount' column to the right
+                    },
+                    margin: { left: margin, right: margin }
+                });
+                // Get the Y position *after* the table
+                yPosition = doc.autoTable.previous.finalY + 10;
+            } else {
+                 yPosition += 5; // Just add a little space
+            }
+
+            // --- RENDER TEXT AFTER THE TABLE (WITH FONT CHANGE) ---
+            if (textAfter.trim().length > 0) {
+                const afterLines = textAfter.split('\n');
+                
+                // Set default font for this section
+                doc.setFontSize(12);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(0, 0, 0); // Black color
+
+                for (const line of afterLines) {
+                    
+                    // *** NEW: Check if this is the bonus note line ***
+                    if (line.trim().startsWith("*Note:")) {
+                        doc.setFontSize(9); // Set smaller font size (9pt)
+                        doc.setFont("helvetica", "italic"); // Make it italic
+                    }
+                    
+                    const wrappedLines = doc.splitTextToSize(line, usableWidth);
+                    doc.text(wrappedLines, margin, yPosition);
+                    yPosition += (wrappedLines.length * lineHeight);
+
+                    // *** NEW: Reset font size and style after rendering ***
+                    doc.setFontSize(12);
+                    doc.setFont("helvetica", "normal");
+                }
+            }
+            
+            // 6. Save the PDF and trigger the download
+            doc.save(`${summaryMonth}_Payout_${candidateName}.pdf`);
+        });
+    </script>
+
+</body>
+</html>
